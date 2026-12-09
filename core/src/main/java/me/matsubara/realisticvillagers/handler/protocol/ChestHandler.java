@@ -86,8 +86,7 @@ public class ChestHandler extends SimplePacketListenerAbstract {
         if (material != Material.CHEST) return;
 
         // We only want to cancel the close animation if a villager has the inventory open.
-        boolean open = /*packet.getIntegers().readSafely(1) == 1*/ blockAction.getBlockType().isOpen();
-        if (open) return;
+        if (blockAction.getActionId() != 1 || blockAction.getActionData() > 0) return;
 
         Vector3i pos = blockAction.getBlockPosition();
         Location location = new Location(world, pos.x, pos.y, pos.z);
