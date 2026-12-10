@@ -9,7 +9,7 @@
     <parent>
         <groupId>me.matsubara</groupId>
         <artifactId>realisticvillagers-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
     </parent>
 
     <build>
@@ -98,6 +98,12 @@
         <dependency>
             <groupId>me.matsubara</groupId>
             <artifactId>realisticvillagers-v26_1</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <!-- v26_4 -->
+        <dependency>
+            <groupId>me.matsubara</groupId>
+            <artifactId>realisticvillagers-v26_4</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
     </dependencies>

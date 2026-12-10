@@ -137,7 +137,7 @@ Settlements have no commands of their own — right-click a village's bell or it
 <a id="compatibility"></a>
 ## 🤝 Compatibility
 
-**Supported server versions:** 1.19.4, 1.20.6, 1.21.6–1.21.8, 1.21.9–1.21.10, 1.21.11, 26.3.
+**Supported server versions:** 1.19.4, 1.20.6, 1.21.6–1.21.8, 1.21.9–1.21.10, 1.21.11, 26.3, 26.4.
 
 Minecraft occasionally reworks internals between patches that look adjacent — 1.21.5 and 1.21.6 replaced
 the whole NBT save/load API, and 26.2 and 26.3 did the same to several entity methods (`swing`,
@@ -150,6 +150,10 @@ NMS layer. If you're on one of those, the fix is to run a listed version, not to
 version at all and crash on their own before this plugin even gets a chance to check anything, which
 looks identical to a RealisticVillagers startup failure in the console. Update PacketEvents first if
 you're seeing errors right at the top of startup, before `[RealisticVillagers]` even logs anything.
+
+**Requires PacketEvents 2.15.0 or newer on 26.4.** Minecraft 26.4 has its own NMS module;
+the 26.3 implementation is retained separately. Paper 26.4 was tested with build 58 alpha;
+check compatibility again when a stable Paper 26.4 build is released.
 
 We play nice with others:
 - **PacketEvents:** ✅ Required.

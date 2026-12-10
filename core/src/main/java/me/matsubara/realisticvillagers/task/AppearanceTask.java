@@ -1,8 +1,8 @@
 package me.matsubara.realisticvillagers.task;
 
 import me.matsubara.realisticvillagers.RealisticVillagers;
-import me.matsubara.realisticvillagers.appearance.Traits;
 import me.matsubara.realisticvillagers.entity.IVillagerNPC;
+import me.matsubara.realisticvillagers.handler.npc.NPCHandler;
 import me.matsubara.realisticvillagers.util.VersionMatcher;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -15,13 +15,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Gives every villager the height she was born with.
- * <p>
- * Height is an attribute: set once, remembered, free from then on. Her figure
- * is not placed here at
- * all — it is worn, so the game draws it on her body and moves it with her. All
- * this does is send it
- * again when what she has on has changed, since armour picks a different model.
+ * Keeps the server hitbox at its normal size while the client draws each villager at
+ * her own height. The visual scale is sent when an NPC is shown to a player; this task
+ * also clears physical scale values left by older plugin versions.
  */
 public final class AppearanceTask {
 
@@ -134,14 +130,13 @@ public final class AppearanceTask {
             for (var entity : player.getNearbyEntities(RANGE, RANGE, RANGE)) {
                 if (!(entity instanceof Villager villager))
                     continue;
-                if (plugin.getTracker().isInvalid(villager))
-                    continue;
-
                 IVillagerNPC npc = plugin.getConverter().getNPC(villager).orElse(null);
                 if (npc == null)
                     continue;
 
-                applyHeight(villager, npc);
+                normalizeHitbox(villager);
+                if (plugin.getTracker().isInvalid(villager))
+                    continue;
 
                 // Her figure rides her, exactly as a player's does. It used to be worn in her
                 // head slot, where it turned with her head and disappeared under a helmet; there
@@ -154,31 +149,22 @@ public final class AppearanceTask {
         }
     }
 
-    /**
-     * Makes her as tall as she is meant to be.
-     * <p>
-     * Scale is an attribute the client already knows how to draw, so this costs
-     * nothing to keep up
-     * and carries her hitbox and stride along with it. It is also why height needed
-     * no model: the
-     * game could always do this, nobody had thought to ask it per villager.
-     * <p>
-     * Set only when it differs from what is there, or every pass would send a
-     * packet.
-     */
-    private void applyHeight(@NotNull Villager villager, @NotNull IVillagerNPC npc) {
-        // Children are drawn at half size by the game itself; scaling them again would
-        // stack.
-        if (!villager.isAdult())
-            return;
-
+    /** Clears a physical scale left on villagers by older plugin versions. */
+    private void normalizeHitbox(@NotNull Villager villager) {
         AttributeInstance scale = villager.getAttribute(Attribute.SCALE);
         if (scale == null)
             return;
 
-        double wanted = Traits.of(villager.getUniqueId(), npc.isFemale()).height();
-        if (Math.abs(scale.getBaseValue() - wanted) > 0.001d)
-            scale.setBaseValue(wanted);
+        if (Math.abs(scale.getBaseValue() - 1.0d) > 0.001d) {
+            scale.setBaseValue(1.0d);
+            // A vanilla attribute update can overwrite the client-only height. Re-send it to
+            // viewers when an existing villager's physical scale is normalized.
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                NPCHandler handler = new NPCHandler(plugin);
+                plugin.getTracker().getNPC(villager.getEntityId()).ifPresent(shown ->
+                        shown.getSeeingPlayers().forEach(player -> handler.adaptScale(player, shown)));
+            }, 1L);
+        }
     }
 
     public void shutdown() {

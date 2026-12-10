@@ -483,6 +483,15 @@ public final class VillagerTracker implements Listener {
     }
 
     public @NotNull TextureProperty getTextures(LivingEntity living) {
+        if (living instanceof Villager
+                && !Config.TRADING_ENABLED.asBool(true)
+                && !Config.PROFESSION_OUTFITS_WHEN_TRADING_DISABLED.asBool(false)) {
+            SkinRelatedData plain = getRelatedData(living, "none");
+            TextureProperty error = plain.property();
+            if (error != null) return error;
+            return getTextures(plain.storage(), plain.sex(), "none", plain.id());
+        }
+
         SkinRelatedData data = getRelatedData(living, null, false);
 
         TextureProperty property = data.property();

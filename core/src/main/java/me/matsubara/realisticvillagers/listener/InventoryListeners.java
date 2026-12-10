@@ -421,6 +421,7 @@ public final class InventoryListeners implements Listener {
                 messages.send(player, Messages.Message.INTERACT_FAIL_IN_COOLDOWN);
             }
         } else if (isCustomItem(current, "trade") || isCustomItem(current, "no-trades")) {
+            if (!Config.TRADING_ENABLED.asBool(true)) return;
             // VTL support.
             if (handleVTL(player, villager)) return;
 
@@ -879,9 +880,11 @@ public final class InventoryListeners implements Listener {
      * Valhalla.
      */
     public void startTrading(IVillagerNPC npc, Player player, Villager villager, Runnable fallback) {
+        if (!Config.TRADING_ENABLED.asBool(true)) return;
         Plugin valhalla = plugin.getServer().getPluginManager().getPlugin("ValhallaMMO");
 
         runTask(() -> {
+            if (!Config.TRADING_ENABLED.asBool(true)) return;
             if (valhalla != null) {
                 // Marked before the attempt, not after — Valhalla opens the real window off its
                 // own schedule (see ValhallaCompatibility#expect), which can land before this

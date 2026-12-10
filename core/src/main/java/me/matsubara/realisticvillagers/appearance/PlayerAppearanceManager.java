@@ -287,15 +287,9 @@ public final class PlayerAppearanceManager {
 
         // How much bigger or smaller than ordinary this body is.
         //
-        // Every villager is given her own height through the scale attribute, and the game carries
-        // the seat along with it — measured on a running server, a villager at half size seats her
-        // passenger at 0.975 rather than 1.95, exactly half. So a fixed drop is right for one
-        // height only and wrong by up to fourteen centimetres for the tallest and shortest, which
-        // is what put their figures out of place.
-        //
-        // Everything this number does is multiplied by it or by one less than it, so at ordinary
-        // size — every player, and any villager whose height came out plain — it changes nothing
-        // whatsoever.
+        // The client uses each villager's visual height to place the passenger figure.
+        // Its physical scale on the server stays at one for pathfinding, so read the
+        // visual trait when positioning the figure.
         double stature = stature(player);
 
         ShapeEquipment shapes = plugin.getShapeEquipment();
@@ -578,14 +572,16 @@ public final class PlayerAppearanceManager {
     }
 
     /**
-     * How large this body is drawn, where one is ordinary.
-     * <p>
-     * The attribute rather than a trait, because the attribute is what the client is actually told
-     * and therefore what it seats a passenger by. A villager gets hers from her traits, a player
-     * has none and reads one, and anything else on the server that scales somebody is followed for
-     * free.
+     * How large this body is drawn, where one is ordinary. Villagers use their visual
+     * trait, while players and other entities use the real scale attribute.
      */
     private double stature(@NotNull LivingEntity player) {
+        if (player instanceof Villager villager) {
+            var npc = plugin.getConverter().getNPC(villager).orElse(null);
+            if (npc != null) return villager.isAdult()
+                    ? Traits.of(villager.getUniqueId(), npc.isFemale()).height()
+                    : 0.5d;
+        }
         AttributeInstance scale = player.getAttribute(Attribute.SCALE);
         return scale == null ? 1.0d : scale.getValue();
     }

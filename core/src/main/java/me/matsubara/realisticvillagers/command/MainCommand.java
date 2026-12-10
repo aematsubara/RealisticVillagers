@@ -242,6 +242,8 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         boolean nametagsOnLook = Config.NAMETAGS_ONLY_WHEN_LOOKING.asBool(false);
         boolean reviveEnabled = Config.REVIVE_ENABLED.asBool();
         boolean tameHorsesEnabled = Config.TAME_HORSES.asBool();
+        boolean plainSkins = !Config.TRADING_ENABLED.asBool(true)
+                && !Config.PROFESSION_OUTFITS_WHEN_TRADING_DISABLED.asBool(false);
 
         messages.send(sender, Messages.Message.RELOADING);
 
@@ -297,6 +299,15 @@ public class MainCommand implements CommandExecutor, TabCompleter {
                             npc.sendDestroyPacket();
                             tracker.spawnNPC(bukkit);
                         }
+                    });
+
+            handleChangedOption(
+                    plainSkins,
+                    !Config.TRADING_ENABLED.asBool(true)
+                            && !Config.PROFESSION_OUTFITS_WHEN_TRADING_DISABLED.asBool(false),
+                    (npc, state) -> {
+                        LivingEntity bukkit = npc.bukkit();
+                        if (!tracker.isInvalid(bukkit)) tracker.refreshNPCSkin(bukkit, false);
                     });
 
             handleChangedOption(

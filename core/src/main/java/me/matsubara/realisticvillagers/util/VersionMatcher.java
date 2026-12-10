@@ -14,7 +14,8 @@ public enum VersionMatcher {
     // 26.3 reworked several NMS signatures this module relies on (swing, blockUsingItem,
     // startSleeping, randomTeleport, BlockPos...), the same way 1.21.6 once did for v1_21_8 — so
     // this module, now built against 26.3, no longer runs on 26.1/26.1.1/26.1.2/26.2 either.
-    v26_1(null, "26.3");
+    v26_1(null, "26.3"),
+    v26_4(null, "26.4");
 
     private final String differentName;
     private final String[] versions;

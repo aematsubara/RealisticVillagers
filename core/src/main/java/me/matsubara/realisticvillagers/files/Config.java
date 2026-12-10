@@ -149,6 +149,8 @@ public enum Config {
     USE_VILLAGER_SOUNDS("use-villager-sounds"),
     VILLAGER_MESSAGE_FORMAT("villager-message-format"),
     DISABLE_SKINS("disable-skins"),
+    TRADING_ENABLED("trading.enabled"),
+    PROFESSION_OUTFITS_WHEN_TRADING_DISABLED("trading.profession-outfits-when-disabled"),
     WORLDS_FILTER_TYPE("worlds-filter.type"),
     WORLDS_FILTER_WORLDS("worlds-filter.worlds"),
     DISABLE_NAMETAGS("disable-nametags"),

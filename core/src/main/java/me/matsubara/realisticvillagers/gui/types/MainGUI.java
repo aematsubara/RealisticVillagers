@@ -122,6 +122,14 @@ public final class MainGUI extends InteractGUI {
         // In this case, info item needs to be updated.
         setItemInSlot("information", name -> createInfoItem(getGUIItem(name)));
 
+        if (!Config.TRADING_ENABLED.asBool(true)) {
+            int tradeSlot = getItemSlot("trade");
+            int emptySlot = getItemSlot("no-trades");
+            if (tradeSlot != -1) inventory.setItem(tradeSlot, null);
+            if (emptySlot != -1) inventory.setItem(emptySlot, null);
+            return;
+        }
+
         // Iterate through all trades (if possible).
         if (outOfFullStock(((Villager) npc.bukkit()).getRecipes())) {
             setGUIItemInSlot("no-trades");

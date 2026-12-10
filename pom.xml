@@ -6,7 +6,7 @@
 
     <groupId>me.matsubara</groupId>
     <artifactId>realisticvillagers-parent</artifactId>
-    <version>4.1.1</version>
+    <version>4.1.2</version>
     <packaging>pom</packaging>
 
     <properties>
@@ -25,6 +25,7 @@
         <module>v1_21_10</module>
         <module>v1_21_11</module>
         <module>v26_1</module>
+        <module>v26_4</module>
         <module>core</module>
         <module>dist</module>
     </modules>

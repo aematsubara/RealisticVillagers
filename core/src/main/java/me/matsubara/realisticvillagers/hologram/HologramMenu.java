@@ -1226,6 +1226,7 @@ public final class HologramMenu {
                 case "talk" ->
                     lines.add(new MenuLine(itemText(item, "text", "&e» &fTalk"), MenuAction.TALK));
                 case "trade" -> {
+                    if (!Config.TRADING_ENABLED.asBool(true)) break;
                     if (hasTrades)
                         lines.add(new MenuLine(itemText(item, "text",        "&e» &fTrade"), MenuAction.TRADE));
                     else

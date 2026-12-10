@@ -363,7 +363,17 @@ public final class VillagerListeners extends SimplePacketListenerAbstract implem
     public void onValhallaMerchantOpen(@NotNull InventoryOpenEvent event) {
         if (!(event.getInventory() instanceof MerchantInventory merchant)) return;
         if (!(merchant.getMerchant() instanceof Villager villager)) return;
-        if (plugin.getTracker().isInvalid(villager)) return;
+        boolean tradingEnabled = Config.TRADING_ENABLED.asBool(true);
+        if (plugin.getTracker().isInvalid(villager, !tradingEnabled)) return;
+
+        if (!tradingEnabled) {
+            event.setCancelled(true);
+            return;
+        }
+
+        // Without ValhallaMMO there is no competing merchant window to suppress. In particular,
+        // the plugin's own vanilla trade window has no Valhalla expectation marker.
+        if (plugin.getServer().getPluginManager().getPlugin("ValhallaMMO") == null) return;
 
         if (me.matsubara.realisticvillagers.compatibility.ValhallaCompatibility
                 .isExpecting(event.getPlayer().getUniqueId(), villager.getUniqueId())) {
@@ -381,8 +391,8 @@ public final class VillagerListeners extends SimplePacketListenerAbstract implem
 
         VillagerTracker tracker = plugin.getTracker();
 
-        if (Config.DISABLE_INTERACTIONS.asBool()) return cancel;
         if (tracker.isInvalid(villager, true)) return cancel;
+        if (Config.DISABLE_INTERACTIONS.asBool()) return !Config.TRADING_ENABLED.asBool(true) || cancel;
 
         Optional<IVillagerNPC> optional = plugin.getConverter().getNPC(villager);
 
